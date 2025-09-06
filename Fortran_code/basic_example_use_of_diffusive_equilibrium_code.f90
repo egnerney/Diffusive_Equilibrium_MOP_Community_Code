@@ -54,6 +54,12 @@ program basic_example_use_of_diffusive_equilibrium_code
    use npy_reader
    use diffusive_equilibrium_mod
    implicit none
+
+   ! Add timing variables
+   real(dp) :: t_start, t_end
+   integer :: clock_start, clock_end, clock_rate
+   real(dp) :: wall_time, cpu_time_used
+   
    !--------------------------------------------------------------------
    !  0.  Physical constants
    !--------------------------------------------------------------------
@@ -106,7 +112,7 @@ program basic_example_use_of_diffusive_equilibrium_code
    !character(len=32)              :: dist_tag = 'Aniso_Product_Kappa' ! Nerney (2025) Anisotropic Product Kappa Distribution 
    !character(len=32)              :: dist_tag = 'Fried_Egg' ! Nerney (2025) "Fried-Egg" Distribution Function (Maxwellian limit in parallel of aniso product kappa and still kappa in perp direction) 
   
-   character(len=32)              :: dist_tag = 'Aniso_Maxwellian' ! Huang & Birmingham (1992) Anisotropic Maxwellian
+   character(len=32)              :: dist_tag = 'Aniso_Maxwellian' ! Set Distribution type for all can set individually to different ones
    
    ! User-friendly title   ("Aniso_Maxwellian" → "Aniso Maxwellian") or whatever dist_tag is set to above raplces underscores with space for titles
    character(len=:), allocatable :: nice_tag
@@ -220,6 +226,15 @@ program basic_example_use_of_diffusive_equilibrium_code
    !====================================================================
    !  Main field-line loop, could easily be vectorised or parallelized as each operation only depends on reference values
    !====================================================================
+
+   write(*,*) 'Solving field-line points...'
+   
+   ! Start CPU timing
+   call cpu_time(t_start)
+   
+   ! Start wall clock timing
+   call system_clock(clock_start, clock_rate)
+   
    do i = 1, npoints
       if (mod(i-1,100)==0) write(*,'(a,i0,a,i0)') 'point ',i-1,' / ',npoints-1
       sol = diff_eq(sp, dU(i), Bratio(i), cold_e_idx)
@@ -235,6 +250,28 @@ program basic_example_use_of_diffusive_equilibrium_code
       end do
    end do
    write(*,*) 'All points solved.'
+
+   ! End timing
+   call cpu_time(t_end)
+   call system_clock(clock_end)
+   
+   ! Calculate times
+   cpu_time_used = t_end - t_start
+   wall_time = real(clock_end - clock_start) / real(clock_rate)
+   
+   ! Print timing results
+   write(*,*)
+   write(*,'(a)') '======================================'
+   write(*,'(a)') 'SERIAL TIMING RESULTS:'
+   write(*,'(a)') '======================================'
+   write(*,'(a,i0)')      'Total points:       ', npoints
+   write(*,'(a,f12.6,a)') 'CPU time:           ', cpu_time_used, ' seconds'
+   write(*,'(a,f12.6,a)') 'Wall clock time:    ', wall_time, ' seconds'
+   write(*,'(a,f12.6)')   'Points/sec:         ', real(npoints) / wall_time
+   write(*,'(a)') '======================================'
+   write(*,*)
+   
+   write(*,*) 'All points solved (serial).'
    !====================================================================
    !  Produce six PNG plots
    !====================================================================
@@ -245,7 +282,7 @@ program basic_example_use_of_diffusive_equilibrium_code
         'Latitude (deg)', 'n (m^{-3})', nice_tag//' n vs lat',    &
         trim(dist_tag)//'_n_vs_lat.png', logy=.true.)
    call make_plot_gnuplot(lat, Tpar_out*JOULE_TO_EV, spname,     &
-        'Latitude (deg)', 'T‖ (eV)', nice_tag//' T‖ vs lat',      &
+        'Latitude (deg)', 'T∥ (eV)', nice_tag//' T∥ vs lat',      &
         trim(dist_tag)//'_Tpar_vs_lat.png', logy=.true.)
    call make_plot_gnuplot(lat, Tperp_out*JOULE_TO_EV, spname,    &
         'Latitude (deg)', 'T⊥ (eV)', nice_tag//' T⊥ vs lat',      &
@@ -253,11 +290,11 @@ program basic_example_use_of_diffusive_equilibrium_code
 
    ! should have been done in diffusive_equilbrium_mod.f90 kappa value funcs for Maxwellians but for now just done here, though in reality the Maxwellian limit is
    !  actually the infinite kappa limit for consistency accross languages we set it to NaNs
-   where (kpar_out  > BIG) kpar_out  = nan_dp   ! NaN mask
-   where (kperp_out > BIG) kperp_out = nan_dp
+   where (kpar_out  > BIG .or. kpar_out <= 0.0_dp) kpar_out  = nan_dp   ! NaN mask
+   where (kperp_out > BIG .or. kperp_out <= 0.0_dp) kperp_out = nan_dp
    
    call make_plot_gnuplot(lat, kpar_out, spname,                 &
-        'Latitude (deg)', 'κ‖', nice_tag//' κ‖ vs lat',           &
+        'Latitude (deg)', 'κ∥', nice_tag//' κ∥ vs lat',           &
         trim(dist_tag)//'_kappa_par_vs_lat.png', logy=.true.)
    call make_plot_gnuplot(lat, kperp_out, spname,                &
         'Latitude (deg)', 'κ⊥', nice_tag//' κ⊥ vs lat',           &
@@ -268,7 +305,7 @@ program basic_example_use_of_diffusive_equilibrium_code
  contains
    ! Attempt to get first 10 matplotlib default like colors for plots in gnuplot
    pure function tab10_hex(idx) result(col)
-     !! index 0…9 → Matplotlib “tab10” hex string
+     !! index 0…9 → Matplotlib "tab10" hex string
      integer, intent(in) :: idx
      character(len=9)    :: col
      character(len=9), dimension(10), parameter :: tab10 = [ &
@@ -284,11 +321,11 @@ program basic_example_use_of_diffusive_equilibrium_code
    end function to_string
 
 !-----------------------------------------------------------------------
-!  gnuplot helper  –  skips all-NaN curves and can draw vertical lines
+!  gnuplot helper - improved for publication quality plots
 !-----------------------------------------------------------------------
 subroutine make_plot_gnuplot(x, y, lbl, xt, yt, ttl, fname, logy, vlines)
    use, intrinsic :: iso_fortran_env ,  only : dp=>real64
-   use, intrinsic :: ieee_arithmetic , only : ieee_is_nan
+   use, intrinsic :: ieee_arithmetic , only : ieee_is_nan, ieee_is_finite
    implicit none
    real(dp),          intent(in)            :: x(:)
    real(dp),          intent(in)            :: y(:,:)
@@ -299,83 +336,227 @@ subroutine make_plot_gnuplot(x, y, lbl, xt, yt, ttl, fname, logy, vlines)
    integer            :: ns, npts, i, j, k, udat, ugp, first
    character(len=9)   :: c
    logical, allocatable :: good(:)
-   real(dp) :: ymin, ymax
+   real(dp) :: ymin, ymax, log_padding, log_min, log_max, log_range
+   real(dp) :: center_val, val_tick
+   logical :: found_valid, any_good
+   integer :: min_exp, max_exp, iexp
+   character(len=128) :: tick_str
+   logical :: first_tick
 
    ns   = size(lbl);  npts = size(x)
    allocate(good(ns))
 
    ! mark curves that contain at least one finite value
    do j = 1, ns
-      good(j) = any(.not. ieee_is_nan(y(j,:)))
+      good(j) = .false.
+      do i = 1, npts
+         if (.not. ieee_is_nan(y(j,i)) .and. ieee_is_finite(y(j,i))) then
+            good(j) = .true.
+            exit
+         end if
+      end do
    end do
 
-   ! safety range for empty plots
-   ymin = minval( merge(y, huge(1.0_dp), ieee_is_nan(y) ) )
-   ymax = maxval( merge(y,-huge(1.0_dp), ieee_is_nan(y) ) )
-   if (ymin >= ymax) then
-      ymin =  1.0_dp
-      ymax = 10.0_dp
+   any_good = any(good)
+   
+   ! If no valid data at all, create an empty plot with message
+   if (.not. any_good) then
+      open(newunit=ugp,file='__tmp_plot.gp',status='replace')
+      write(ugp,*) "set term pngcairo size 2500,1875 font 'Arial,24'"
+      write(ugp,*) "set output '"//trim(fname)//"'"
+      write(ugp,*) "set encoding utf8"
+      write(ugp,*) "set xlabel '"//trim(xt)//"' font 'Arial-Bold,28'"
+      write(ugp,*) "set ylabel '"//trim(yt)//"' font 'Arial-Bold,28'"
+      write(ugp,*) "set title '"//trim(ttl)//"' font 'Arial-Bold,32'"
+      write(ugp,*) "set tics font 'Arial,22'"
+      write(ugp,*) "set key font 'Arial,20'"
+      write(ugp,*) "set border linewidth 2"
+      
+      ! Set reasonable x range
+      write(ugp,*) "set xrange ["//trim(to_string(minval(x)))//":"// &
+           trim(to_string(maxval(x)))//"]"
+      write(ugp,*) "set yrange [0:1]"
+      
+      ! Create empty plot with message
+      write(ugp,*) "set label 'No data available for this distribution type' at graph 0.5,0.5 center font 'Arial,30'"
+      write(ugp,*) "plot NaN notitle"
+      close(ugp)
+      
+      call execute_command_line("gnuplot __tmp_plot.gp")
+      call execute_command_line("rm -f __tmp_plot.gp")
+      return
    end if
+   
+   ! Calculate actual data ranges for curves with valid data
+   ymin = huge(1.0_dp)
+   ymax = -huge(1.0_dp)
+   found_valid = .false.
+   
+   do j = 1, ns
+      if (.not. good(j)) cycle
+      do i = 1, npts
+         if (.not. ieee_is_nan(y(j,i)) .and. ieee_is_finite(y(j,i)) .and. y(j,i) > 0.0_dp) then
+            ymin = min(ymin, y(j,i))
+            ymax = max(ymax, y(j,i))
+            found_valid = .true.
+         end if
+      end do
+   end do
+   
+   ! If no valid range found, set defaults
+   if (.not. found_valid .or. ymin >= ymax .or. .not. ieee_is_finite(ymin) .or. .not. ieee_is_finite(ymax)) then
+      ymin = 1.0_dp
+      ymax = 100.0_dp
+   end if
+   
+   ! Adjust y-range for better visibility
+   if (present(logy) .and. logy .and. ymin > 0.0_dp .and. ymax > 0.0_dp) then
+      ! Add padding in log space - reduced from excessive padding
+      log_padding = 0.5_dp  ! Half order of magnitude padding
+      ymin = ymin / (10.0_dp**log_padding)
+      ymax = ymax * (10.0_dp**log_padding)
+      
+      ! Ensure minimum visibility range
+      if (ymax / ymin < 10.0_dp) then
+         center_val = sqrt(ymin * ymax)
+         ymin = center_val / 10.0_dp
+         ymax = center_val * 10.0_dp
+      end if
+   end if
+   
    !---------------- data file -----------------------------------------
    open (newunit = udat, file = '__tmp_data.dat', status = 'replace')
 
    do i = 1, npts
-      ! We keep ALL rows and let gnuplot treat the ‘NaN’ strings as gaps.
-      write(udat,'(*(es20.10,1x))') x(i), ( y(j,i), j = 1, ns )
+      write(udat,'(es20.10)', advance='no') x(i)
+      do j = 1, ns
+         if (.not. ieee_is_nan(y(j,i)) .and. ieee_is_finite(y(j,i))) then
+            write(udat,'(1x,es20.10)', advance='no') y(j,i)
+         else
+            write(udat,'(a)', advance='no') ' NaN'
+         end if
+      end do
+      write(udat,*)
    end do
    close(udat)
+   
    !---------------- gnuplot script ------------------------------------
    open(newunit=ugp,file='__tmp_plot.gp',status='replace')
-   write(ugp,*) "set term pngcairo size 2500,1875"
+   
+   ! Enhanced settings for publication quality
+   write(ugp,*) "set term pngcairo size 2500,1875 font 'Arial,24'"
    write(ugp,*) "set output '"//trim(fname)//"'"
    write(ugp,*) "set encoding utf8"
-   write(ugp,*) "set xlabel '"//trim(xt)//"'"
-   write(ugp,*) "set ylabel '"//trim(yt)//"'"
-   write(ugp,*) "set title  '"//trim(ttl)//"'"
+   
+   ! Bold and larger labels
+   write(ugp,*) "set xlabel '"//trim(xt)//"' font 'Arial-Bold,28'"
+   write(ugp,*) "set ylabel '"//trim(yt)//"' font 'Arial-Bold,28'"
+   write(ugp,*) "set title '"//trim(ttl)//"' font 'Arial-Bold,32'"
+   
+   ! Larger tic labels and key
+   write(ugp,*) "set tics font 'Arial,22'"
+   write(ugp,*) "set key font 'Arial,20' spacing 1.2"
+   
+   ! Thicker border
+   write(ugp,*) "set border linewidth 2"
+   
    write(ugp,*) "set datafile missing 'NaN'"
 
-   if (present(logy) .and. logy .and. any(good)) then
+   ! Set appropriate y-range
+   if (present(logy) .and. logy .and. any_good) then
       write(ugp,*) "set logscale y"
-      write(ugp,*) "set yrange [1e-3:*]"
-   end if                !! ← no manual yrange for linear plots
-   ! optional vertical dashed lines
+      write(ugp,*) "set format y '10^{%T}'"
+      
+      ! Special handling for kappa plots to fix repeated tick labels
+      if (index(ttl, 'κ') > 0) then
+         ! Calculate the log range
+         log_min = log10(ymin)
+         log_max = log10(ymax)
+         log_range = log_max - log_min
+         
+         ! Set explicit ticks to avoid repetition
+         write(ugp,*) "unset ytics"  ! Clear default ticks
+         
+         ! Generate appropriate tick positions
+         min_exp = floor(log_min)
+         max_exp = ceiling(log_max)
+         
+         ! If range is very small, use fractional exponents
+         if (max_exp - min_exp <= 1) then
+            ! Use more granular ticks
+            write(ugp,'(a)', advance='no') "set ytics ("
+            first_tick = .true.
+            do iexp = min_exp*2, max_exp*2  ! Half-integer exponents
+               val_tick = 10.0_dp**(real(iexp,dp)/2.0_dp)
+               if (val_tick >= ymin .and. val_tick <= ymax) then
+                  if (.not. first_tick) write(ugp,'(a)', advance='no') ", "
+                  if (mod(iexp,2) == 0) then
+                     write(ugp,'(a,i0,a,es14.6)', advance='no') '"10^{', iexp/2, '}" ', val_tick
+                  else
+                     write(ugp,'(a,es14.6)', advance='no') '""', val_tick  ! Minor tick without label
+                  end if
+                  first_tick = .false.
+               end if
+            end do
+            write(ugp,*) ")"
+         else
+            ! Use integer exponents only
+            write(ugp,'(a)', advance='no') "set ytics ("
+            first_tick = .true.
+            do iexp = min_exp, max_exp
+               val_tick = 10.0_dp**real(iexp,dp)
+               if (val_tick >= ymin*0.9_dp .and. val_tick <= ymax*1.1_dp) then  ! Include slightly outside range
+                  if (.not. first_tick) write(ugp,'(a)', advance='no') ", "
+                  write(ugp,'(a,i0,a,es14.6)', advance='no') '"10^{', iexp, '}" ', val_tick
+                  first_tick = .false.
+               end if
+            end do
+            write(ugp,*) ")"
+         end if
+         
+         ! Add minor ticks for better resolution
+         write(ugp,*) "set mytics 10"
+         write(ugp,*) "set grid ytics mytics lw 1 lc rgb '#cccccc'"
+      end if
+      
+      write(ugp,'(a,es14.6,a,es14.6,a)') "set yrange [", ymin, ":", ymax, "]"
+   end if
+   
+   ! optional vertical dashed lines with thicker width
    if (present(vlines)) then
       do i = 1, size(vlines)
-         write(ugp,'("set arrow from ",es14.6,", graph 0 to ",es14.6,", graph 1 nohead dt 2 lw 1")') &
+         write(ugp,'("set arrow from ",es14.6,", graph 0 to ",es14.6,", graph 1 nohead dt 2 lw 2")') &
               vlines(i), vlines(i)
       end do
    end if
 
-   ! style lines
+   ! style lines with thicker width
    do j=1,ns
       c = tab10_hex(j-1)
-      write(ugp,'("set style line ",i0," lt 1 lw 2 lc rgb ''",a,"''")') j, trim(c)
+      write(ugp,'("set style line ",i0," lt 1 lw 4 lc rgb ''",a,"''")') j, trim(c)  ! Increased from lw 2 to lw 4
    end do
+   
    !---------------- plot command ---------------------------------------
-   if (.not. any(good)) then                       ! every curve is NaN
-      ! Establish finite axis limits
-      write(ugp,*) "set xrange ["//trim(to_string(minval(x)))//":"// &
-           trim(to_string(maxval(x)))//"]"
-      write(ugp,*) "set yrange [0.0:1.0]"
-
-      ! Draw one invisible line to force the frame
-      write(ugp,*) "plot '-' using 1:2 with lines lc rgb '#ffffff' notitle"
-      write(ugp,*) x(1), 0.0_dp
-      write(ugp,*) x(npts), 0.0_dp
-      write(ugp,*) "e"
-   else
-      do first = 1, ns; if (good(first)) exit; end do
-         write(ugp,'("plot ''__tmp_data.dat'' using 1:",i0," with lines ls ",i0,&
-              " title ''",a,"''",$)') first+1, first, trim(lbl(first))
-         do k = first + 1, ns
-            if (good(k)) then
-               write(ugp,'(", ''__tmp_data.dat'' using 1:",i0," with lines ls ",i0,&
-                    " title ''",a,"''",$)') k+1, k, trim(lbl(k))
-            end if
-         end do
-         write(ugp,*)
+   do first = 1, ns
+      if (good(first)) exit
+   end do
+   
+   if (first <= ns) then
+      write(ugp,'("plot ''__tmp_data.dat'' using 1:",i0," with lines ls ",i0,&
+           " title ''",a,"''",$)') first+1, first, trim(lbl(first))
+      do k = first + 1, ns
+         if (good(k)) then
+            write(ugp,'(", \",$)')  ! Fix: backslash on same line
+            write(ugp,*)  ! Then newline
+            write(ugp,'("     ''__tmp_data.dat'' using 1:",i0," with lines ls ",i0,&
+                 " title ''",a,"''",$)') k+1, k, trim(lbl(k))
+         end if
+      end do
+      write(ugp,*)
    end if
+   
    close(ugp)
+   
    !---------------- run & tidy -----------------------------------------
    call execute_command_line("gnuplot __tmp_plot.gp")
    call execute_command_line("rm -f __tmp_data.dat __tmp_plot.gp")

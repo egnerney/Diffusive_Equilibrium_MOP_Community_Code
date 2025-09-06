@@ -1,11 +1,11 @@
 Read Me For Fortran Diffusive Equilibrium Code:
-Tested with gfortran 15.1, but should work on  GNU Fortran ≥ 10 | Any compiler that supports F2003–F2018 should work.
-gnuplot is required for plotting only in the example. Tested on gnuplot 6.0 
+Tested with gfortran 15.1 but should work on  GNU Fortran ≥ 10 | Any compiler that supports F2003–F2018 should work.
+gnuplot required for plotting only in example. Tested on gnuplot 6.0 
 
 Cite **Nerney (2025) and code at http://doi.org/10.5281/zenodo.15623974** if you use the solver in published work or code.
 We give permission to incorporate these routines into a user program if the copyright is acknowledged and Nerney (2025) is cited.
 
-Test Example For Io aligned Field line is in basic_example_use_of_diffusive_equilibrium_code.f90, or if uncommented in Makefile, MPI parallelized version basic_example_use_of_diffusive_equilibrium_code_mpi.f90, replacing compilation of basic_example_use_of_diffusive_equilibrium_code.f90 run via Makefile via: make all
+Test Example For Io aligned Field line is in basic_example_use_of_diffusive_equilibrium_code.f90 or if uncommented in Makefile, MPI parallelized version basic_example_use_of_diffusive_equilibrium_code_mpi.f90 replacing compilation of basic_example_use_of_diffusive_equilibrium_code.f90 run via Makefile via: make all
 
 Tested on FC = gfortran for serial version and FC = mpifort for MPI parallelized version, both installed in Mac terminal via brew install gcc and brew install open-mpi (install open-mpi after gcc to have them properly linked), but can be managed via conda as well or using your preferred compiler or package manager. 
 
@@ -17,7 +17,7 @@ ASSUMES the last species is always core/cold electrons, given by neutrality with
 
 Reads in field line trace at Io (JRM33+ Con2020), reference densities, temperatures, and kappa values/kappa temps. Gives reference to the Centrifugal equator from Nerney (2025), a 1D radial Centrifugal equator empirical model to then be extrapolated along a field line.
 
-| **Swap distribution function** | Change `dist_tag` before the species loop; each species can differ, but in this test case, they are all the same.
+| **Swap distribution function** | Change `dist_tag` before the species loop; each species can differ but in this test case they are all the same.
 !Avaiable Distribution Types:
    !character(len=32)              :: dist_tag = 'Maxwellian' ! Bagenal & Sullivan (1981) etc. Basic default, assumed isotropic always, ignores anisotropy
    !character(len=32)              :: dist_tag = 'Aniso_Maxwellian' ! Huang & Birmingham (1992) Anisotropic Maxwellian

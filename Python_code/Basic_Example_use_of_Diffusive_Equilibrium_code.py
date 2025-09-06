@@ -60,6 +60,7 @@ __all__ = ['Species', 'define_planet', 'maxwellian_density', 'aniso_maxwellian_d
 
 import numpy as np
 import sys
+import time
 
 import matplotlib.pyplot as plt
 
@@ -210,11 +211,11 @@ if __name__ == '__main__':
     
     # Set all 10 species to distribution type to Anisotropic Maxwellians, They need not all be the same for each species
     #species_type = ['Maxwellian'] * nspec  # Bagenal & Sullivan (1981) etc. Basic default Assumed isotropic always, ignores anisotropy inputs
-    species_type = ['Aniso_Maxwellian'] * nspec  # Huang & Birmingham (1992) Anisotropic Maxwellian
+    #species_type = ['Aniso_Maxwellian'] * nspec  # Huang & Birmingham (1992) Anisotropic Maxwellian
     #species_type = ['Aniso_Maxwellian_const_Tperp'] * nspec  # Bagenal & Sullivan (1981), Bagenal (1994), Mei, Thorne, Bagenal (1995) Assumed Constant Anisotrpy along field line, inconsistent but good enough often 
     #species_type = ['Aniso_kappa'] * nspec  # Meyer-Vernet et al. (1995); Moncuquet et al. (2002) Anisotropic Standard Kappa distribution
     #species_type = ['Aniso_product_kappa'] * nspec  # Nerney (2025) Anisotropic Product Kappa Distribution 
-    #species_type = ['Fried_Egg'] * nspec  # Nerney (2025) "Fried-Egg" Distribution Function (Maxwellian limit in parallel of aniso product kappa and still kappa in perp direction) 
+    species_type = ['Fried_Egg'] * nspec  # Nerney (2025) "Fried-Egg" Distribution Function (Maxwellian limit in parallel of aniso product kappa and still kappa in perp direction) 
     # Create empty species list to be filled
     species_0 = []
     # Fill Species class with plasma parameters at s_0 defined above for use with diff_eq code
@@ -284,6 +285,8 @@ if __name__ == '__main__':
     nchoke = None
     phic = None
 
+    
+    start_time = time.time()
     # Loop over each point to compute densities along field line
     for i in range(npointsfl):
         if i % 100 == 0:
@@ -311,6 +314,15 @@ if __name__ == '__main__':
             kappapar_out[:, i] = np.zeros(nspec)
             kappaperp_out[:, i] = np.zeros(nspec)
             phi[i] = np.nan
+            
+    
+    end_time = time.time()
+    computation_time = end_time - start_time
+    
+    print(f"\n{'='*60}")
+    print(f"Computation completed in {computation_time:.2f} seconds")
+    print(f"Points per second: {npointsfl/computation_time:.1f}")
+    print(f"{'='*60}\n")
 
     species_labels = [r'O$^{+}$', r'O$^{++}$', r'S$^{+}$', r'S$^{++}$', r'S$^{+++}$', r'H$^{+}$', r'Na$^{+}$', r'O$^{+}$(hot)', r'eh$^{-}$', r'e$^{-}$']
     
@@ -341,7 +353,7 @@ if __name__ == '__main__':
         plt.plot(lat,n[key],label=lbl)
     plt.yscale('log')
     plt.title(species_type[0].replace('_', ' ') + " Diffusive Equilibrium, Aligned Io Field Line")
-    plt.xlabel(r"Latitude$_{III}}$ ($\degree$)")
+    plt.xlabel(r"Latitude$_{III}$ ($\degree$)")
     plt.ylabel(r"n (cm$^{-3}$)")
     plt.legend(fontsize='x-small', ncol=2)
     plt.grid()
@@ -414,14 +426,14 @@ if __name__ == '__main__':
 
 
 
-    """
     # Save dictionary of numpy arrays of plasma paramter outputs
     # number densities, temperatures, and kappa values
     # in addition to electrostatic potential phi in volts 
     # and centrifugal + gravitational potential difference per unit mass deltaU
-    np.savez_compressed(species_type[0] + "Diff_eq_plasma_parameter_along_Io_aligned_fl_JRM33+Con2020.npz',
+    np.savez_compressed(species_type[0] + "Diff_eq_plasma_parameter_along_Io_aligned_fl_JRM33+Con2020.npz",
                     n=n, T_par=T_par, T_perp = T_perp, kappa_par = kappa_par, kappa_perp = kappa_perp, phi = phi, deltaU = deltaU)
-    """
+
+    
     """
     # Would be read back in like so:
     with np.load('Diff_eq_plasma_parameter_along_Io_aligned_fl_JRM33+Con2020.npz', allow_pickle=True) as data:

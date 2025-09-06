@@ -211,11 +211,11 @@ if __name__ == '__main__':
     
     # Set all 10 species to distribution type to Anisotropic Maxwellians, They need not all be the same for each species
     #species_type = ['Maxwellian'] * nspec  # Bagenal & Sullivan (1981) etc. Basic default Assumed isotropic always, ignores anisotropy inputs
-    species_type = ['Aniso_Maxwellian'] * nspec  # Huang & Birmingham (1992) Anisotropic Maxwellian
+    #species_type = ['Aniso_Maxwellian'] * nspec  # Huang & Birmingham (1992) Anisotropic Maxwellian
     #species_type = ['Aniso_Maxwellian_const_Tperp'] * nspec  # Bagenal & Sullivan (1981), Bagenal (1994), Mei, Thorne, Bagenal (1995) Assumed Constant Anisotrpy along field line, inconsistent but good enough often 
     #species_type = ['Aniso_kappa'] * nspec  # Meyer-Vernet et al. (1995); Moncuquet et al. (2002) Anisotropic Standard Kappa distribution
     #species_type = ['Aniso_product_kappa'] * nspec  # Nerney (2025) Anisotropic Product Kappa Distribution 
-    #species_type = ['Fried_Egg'] * nspec  # Nerney (2025) "Fried-Egg" Distribution Function (Maxwellian limit in parallel of aniso product kappa and still kappa in perp direction) 
+    species_type = ['Fried_Egg'] * nspec  # Nerney (2025) "Fried-Egg" Distribution Function (Maxwellian limit in parallel of aniso product kappa and still kappa in perp direction) 
     # Create empty species list to be filled
     species_0 = []
     # Fill Species class with plasma parameters at s_0 defined above for use with diff_eq code

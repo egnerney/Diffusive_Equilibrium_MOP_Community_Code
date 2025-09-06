@@ -16,7 +16,7 @@ Useful for all distributions types.
 Diffusive Equilibrium Code for finding steady state plasma Densities
 at extrapolated location s given plasma parameters at s along same 
 magnetic field line trace. s is arc length along field line.
-In assumed non inertial rotating frame with planet at \Omega in rad/s,
+In assumed non inertial rotating frame with planet at Omega in rad/s,
 or with fraction of corotation fcor given
 along fixed magnetic field lines given field line traces,
 including gravitational potential energy (only important close to planet), 
@@ -49,6 +49,8 @@ kappa parameter given is assumed to be parralel kappa or kappa_par
 kappa_par = kappa
 then perp. kappa value is kappa_perp = lambda * kappa
 lambda = kappa_perp/kappa_par
+
+CPU Parallelized Version
 """
 
 
@@ -470,7 +472,7 @@ def fried_egg_density(species, deltaU, Phi, Bratio):
     x = A0 * (Bratio - 1.0)
     z = k0*x
     
-    # exponent = \Delta PE / Tpar0
+    # exponent = Delta PE / Tpar0
     exponent = -(species.m * deltaU + species.q * Phi) / species.T
     if np.abs(exponent) > 700:
         exponent = np.sign(exponent)*700.
@@ -522,8 +524,8 @@ def fried_egg_density(species, deltaU, Phi, Bratio):
             n_local = species.n * Bratio * func_value * exp_factor
     else:
         # If Bratio = 1, x= 0, and we are at reference location s0
-        # but just in case \Delta PE  does not equal 0 where Bratio = 1 
-        # then we use limiting form for non zero \delta PE same as Isotropic Maxwellian
+        # but just in case Delta PE  does not equal 0 where Bratio = 1 
+        # then we use limiting form for non zero delta PE same as Isotropic Maxwellian
         n_local = species.n*exp_factor
         
  
@@ -1218,7 +1220,7 @@ def diff_eq(Pos_in, Pos0_in, Bratio, species0, deltaU, planet, fcor):
         return None
 
     # Use bisection method to find Phi where net charge density is zero
-    # default tolerances, typically gives \sum z_i n_i/(e*n_e) ~ 1e-8 relative neutrality to electrons
+    # default tolerances, typically gives sum z_i n_i/(e*n_e) ~ 1e-8 relative neutrality to electrons
     # Could be sped up a bit by relaxing this
     Phi_root = bisect(net_charge_density, Phi, Phi2, xtol=2e-12, rtol=8.881784197001252e-16) 
     # Compute densities at Phi_root

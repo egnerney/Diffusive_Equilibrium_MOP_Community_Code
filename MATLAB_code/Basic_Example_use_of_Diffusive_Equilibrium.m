@@ -188,6 +188,9 @@ kappaperp_out = zeros(nspec, npointsfl);
 phi           = zeros(1,npointsfl);
 
 %% Loop over field line points
+
+fprintf('Starting main computation...\n');
+tic;  % Start timer
 for ipt = 1:npointsfl
     if mod(ipt,100)==0
         disp(ipt);
@@ -207,6 +210,9 @@ for ipt = 1:npointsfl
     kappapar_out(:, ipt)  = kp_parVec;
     kappaperp_out(:, ipt) = kp_perpVec;
 end
+
+computation_time = toc;  % End timer
+fprintf('Main computation completed in %.2f seconds\n', computation_time);
 
 %% Create pretty labels for plotting
 species_labels = {
