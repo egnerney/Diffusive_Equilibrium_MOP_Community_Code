@@ -1,0 +1,1576 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.2' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     62082,       1568]
+NotebookOptionsPosition[     61637,       1553]
+NotebookOutlinePosition[     62028,       1569]
+CellTagsIndexPosition[     61985,       1566]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Completely", " ", "reseting", " ", "session", " ", "or", " ", "quiting", " ",
+     "is", " ", "sometimes", " ", "necessary", " ", "to", " ", "make", " ", 
+    "the", " ", "code", " ", "work", " ", 
+    RowBox[{"below", ".", " ", "Make"}], " ", "sure", " ", "to", " ", "run", " ",
+     "this", " ", "first", " ", "in", " ", 
+    RowBox[{"it", "'"}], "s", " ", "own", " ", "seperate", " ", "cell"}], 
+   "*)"}], "\[IndentingNewLine]", 
+  RowBox[{"Quit", "[", "]"}]}]], "Input",
+ CellChangeTimes->{{3.958424644308776*^9, 3.958424658417467*^9}},
+ CellLabel->"In[78]:=",ExpressionUUID->"d0565f4d-2ca3-4879-ad9d-020d3e5ec0f2"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Basic", " ", "Example", " ", "Use", " ", "of", " ", "Diffusive", " ", 
+    "Equilibrium", " ", "Code"}], "*)"}], 
+  RowBox[{"(*", " ", 
+   RowBox[{"::", "Author", "::"}], "*)"}], 
+  RowBox[{"(*", 
+   RowBox[{"Edward", " ", 
+    RowBox[{"(", "Eddie", ")"}], " ", 
+    RowBox[{"G", ".", "Nerney"}]}], "*)"}], 
+  RowBox[{"(*", 
+   RowBox[{"Nerney", " ", 
+    RowBox[{"(", "2025", ")"}]}], "*)"}], 
+  RowBox[{"(*", " ", 
+   RowBox[{"::", "Text", "::"}], "*)"}], 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+    "Diffusive", " ", "Equilibrium", " ", "Code", " ", "for", " ", "finding", 
+     " ", "steady", " ", "state", " ", "plasma", " ", "Densities", " ", "at", 
+     " ", "extrapolated", " ", "location", " ", "s", " ", "given", " ", 
+     "plasma", " ", "parameters", " ", "at", " ", "s", " ", "along", " ", 
+     "same", " ", "magnetic", " ", "field", " ", "line", " ", 
+     RowBox[{"trace", ".", "s"}], " ", "is", " ", "arc", " ", "length", " ", 
+     "along", " ", "field", " ", 
+     RowBox[{"line", ".", "In"}], " ", "assumed", " ", "non", " ", "inertial",
+      " ", "rotating", " ", "frame", " ", "with", " ", "planet", " ", "at", " ",
+      "\[CapitalOmega]", " ", "in", " ", 
+     RowBox[{"rad", "/", "s"}]}], ",", 
+    RowBox[{
+    "or", " ", "with", " ", "fraction", " ", "of", " ", "corotation", " ", 
+     "fcor", " ", "given", " ", "along", " ", "fixed", " ", "magnetic", " ", 
+     "field", " ", "lines", " ", "given", " ", "field", " ", "line", " ", 
+     "traces"}], ",", 
+    RowBox[{
+    "including", " ", "gravitational", " ", "potential", " ", "energy", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "only", " ", "important", " ", "close", " ", "to", " ", "planet"}], 
+      ")"}]}], ",", 
+    RowBox[{"Centrifugal", " ", "potential", " ", "energy"}], ",", 
+    RowBox[{"and", " ", "electrostatic", " ", "potenial", " ", 
+     RowBox[{"energy", ".", "Assumes"}], " ", "dynamic", " ", "accesibility", 
+     " ", "to", " ", "all", " ", "locations", " ", "along", " ", "field", " ",
+      "line", " ", "in", " ", "steady", " ", "state"}], ",", 
+    RowBox[{"plasma", " ", "frozen", " ", "to", " ", "field", " ", "line"}], ",", 
+    RowBox[{
+     RowBox[{"So", " ", "No", " ", "cross"}], "-", 
+     RowBox[{"field", " ", "drift", " ", 
+      RowBox[{"(", 
+       RowBox[{
+       "beyond", " ", "small", " ", "gyration", " ", "around", " ", "B"}], 
+       ")"}]}]}], ",", 
+    RowBox[{
+    "No", " ", "significant", " ", "scattering", " ", "to", " ", "transport", 
+     " ", "particles", " ", "across", " ", "field", " ", "lines"}], ",", 
+    RowBox[{
+     RowBox[{"equivalently", " ", "for", " ", "MHD", " ", 
+      RowBox[{"Alfv\[EAcute]n", "'"}], "s", " ", "theorem", " ", "frozen"}], "-", 
+     RowBox[{
+     "in", " ", "flux", " ", "theorem", " ", "or", " ", "large", " ", 
+      "magnetic", " ", "reynolds", " ", "number"}]}], ",", 
+    RowBox[{
+    "no", " ", "collisions", " ", "or", " ", "sources", " ", "or", " ", 
+     "losses", " ", "of", " ", "particles", " ", 
+     RowBox[{"(", 
+      RowBox[{"no", " ", "loss", " ", "cone"}], ")"}]}], ",", 
+    RowBox[{"no", " ", "drift", " ", "or", " ", "transport", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "though", " ", "boundary", " ", "condition", " ", "can", " ", "be", " ",
+        "informed", " ", "by"}], ")"}]}], ",", 
+    RowBox[{"the", " ", 
+     RowBox[{"dist", ".", "function"}], " ", "same", " ", "at", " ", 
+     "reference", " ", "location", " ", "s0", " ", "as", " ", "s"}], ",", 
+    RowBox[{"energy", " ", "conserved", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "no", " ", "sources", " ", "or", " ", "losses", " ", "of", " ", 
+       "energy", " ", "or", " ", "dissipation"}], ")"}]}], ",", 
+    RowBox[{
+     RowBox[{"magnetic", " ", "moment", " ", "conserved", " ", 
+      RowBox[{"(", "adiabatic", ")"}], " ", "or", " ", "timescales", " ", 
+      "all"}], ">>>", "gyroperiod"}], ",", 
+    RowBox[{
+     RowBox[{"Assumes", " ", "neutrality", " ", "spatial", " ", "scales"}], ">>>", 
+     RowBox[{"debye", " ", "length"}]}], ",", 
+    RowBox[{
+     RowBox[{
+     "and", " ", "assumes", " ", "plasma", " ", "frame", " ", "is", " ", 
+      "the", " ", "same", " ", "as", " ", "the", " ", "rotating", " ", 
+      RowBox[{"frame", ".", "T"}], " ", "parallel", " ", "or", " ", "Tpar", " ",
+       "is", " ", "given", " ", "T", " ", "parameter", " ", "with", " ", "T", 
+      " ", "perpendicular", " ", "or", " ", "Tperp", " ", "given", " ", "by", 
+      " ", "A", "*", 
+      RowBox[{"T", ".", "or"}], " ", "A"}], "=", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Tperp", "/", "Tpar"}], " ", 
+       RowBox[{"(", 
+        RowBox[{"Anistropy", " ", "Factor"}], ")"}], " ", "For", " ", "Kappa",
+        " ", "distributions", " ", "Temps", " ", "are", " ", "characterstic", 
+       " ", "temps", " ", "or", " ", "T_c", " ", "not", " ", "\"\<real\>\"", " ", 
+       RowBox[{"temps", ".", "T"}], " ", "Where", " ", "real", " ", "temps", " ",
+        "are", " ", "defined", " ", "as", " ", "as", " ", "Tperp"}], "=", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"pperp", "/", "n"}], " ", "and", " ", "Tpar"}], "=", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Tpar", "/", "n"}], " ", "For", " ", "standard", " ", 
+         "kappas", " ", "the", " ", "relation", " ", "is", " ", "Tpar"}], "=", 
+        RowBox[{"Tpar_c", "/", 
+         RowBox[{"(", 
+          RowBox[{"1", "-", 
+           RowBox[{"3", "/", 
+            RowBox[{"(", 
+             RowBox[{"2", "*", "kappa"}], ")"}]}]}], ")"}]}]}]}]}]}], ",", 
+    RowBox[{"Tperp", "=", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Tperp_c", "/", 
+        RowBox[{"(", 
+         RowBox[{"1", "-", 
+          RowBox[{"3", "/", 
+           RowBox[{"(", 
+            RowBox[{"2", "*", "kappa"}], ")"}]}]}], ")"}]}], " ", "For", " ", 
+       "product", " ", "kappas", " ", "there", " ", "can", " ", "be", " ", 
+       "different", " ", "kappa_par", " ", "and", " ", "kappa_perp", " ", 
+       "Tpar"}], "=", 
+      RowBox[{"Tpar_c", "/", 
+       RowBox[{"(", 
+        RowBox[{"1", "-", 
+         RowBox[{"1", "/", 
+          RowBox[{"(", 
+           RowBox[{"2", "*", "kappa_par"}], ")"}]}]}], ")"}]}]}]}], ",", 
+    RowBox[{"Tperp", "=", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Tperp_c", "/", 
+        RowBox[{"(", 
+         RowBox[{"1", "-", 
+          RowBox[{"1", "/", 
+           RowBox[{"(", "kappa_perp", ")"}]}]}], ")"}]}], " ", "kappa", " ", 
+       "parameter", " ", "given", " ", "is", " ", "assumed", " ", "to", " ", 
+       "be", " ", "parralel", " ", "kappa", " ", "or", " ", "kappa_par", " ", 
+       "kappa_par"}], "=", 
+      RowBox[{
+       RowBox[{"kappa", " ", "then", " ", 
+        RowBox[{"perp", ".", "kappa"}], " ", "value", " ", "is", " ", 
+        "kappa_perp"}], "=", 
+       RowBox[{
+        RowBox[{"lambda", "*", "kappa", " ", "lambda"}], "=", 
+        RowBox[{
+         RowBox[{"kappa_perp", "/", "kappa_par"}], " ", "Test", " ", 
+         "Example", " ", "use", " ", "of", " ", "Diffusive", " ", 
+         "Equilibrium", " ", "MOP", " ", "community", " ", "code"}]}]}]}]}]}],
+    "*)"}], 
+  RowBox[{"(*", " ", 
+   RowBox[{"::", "Section", "::"}], "*)"}], 
+  RowBox[{"(*", 
+   RowBox[{"Setup", " ", "and", " ", "Load", " ", "Package"}], "*)"}], 
+  RowBox[{
+   RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], "\n", 
+   RowBox[{"Remove", "[", "\"\<Global`*\>\"", "]"}], "\n", 
+   RowBox[{"ClearAll", "[", "\"\<context`*\>\"", "]"}], "\[IndentingNewLine]",
+    "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Set", " ", "working", " ", "directory"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+    "projDir", 
+     "=", "\"\</Users/edne8319/Desktop/Diff_Eq_MOP_Community_Code/Mathematica_\
+code\>\""}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"SetDirectory", "[", "projDir", "]"}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Load", " ", "ultra"}], "-", 
+     RowBox[{"optimized", " ", "package"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Get", "[", "\"\<diffusiveEquilibriumOptimized.wl\>\"", "]"}], 
+    ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Setup", " ", "parallel", " ", "kernels", " ", "for", " ", "maximum", " ",
+      "performance"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"LaunchKernels", "[", "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"kernelCount", "=", 
+     RowBox[{"Length", "[", 
+      RowBox[{"Kernels", "[", "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ParallelEvaluate", "[", 
+     RowBox[{"$HistoryLength", "=", "0"}], "]"}], ";"}], " ", 
+   RowBox[{"(*", 
+    RowBox[{"Reduce", " ", "memory", " ", "usage"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"ParallelEvaluate", "[", 
+     RowBox[{"$IterationLimit", "=", "100000"}], "]"}], ";"}], " ", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Increase", " ", "iteration", " ", "limit", " ", "for", " ", "complex", " ",
+      "calculations"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<Running with \>\"", ",", "kernelCount", 
+      ",", "\"\< parallel kernels\>\""}], "]"}], ";"}], "\[IndentingNewLine]",
+    "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Constants", " ", "and", " ", "Physical", " ", "Parameters"}], 
+    "*)"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Constants", "-", 
+      RowBox[{
+      "CODATA", " ", "RECOMMENDED", " ", "VALUES", " ", "OF", " ", "THE", " ",
+        "FUNDAMENTAL", " ", "PHYSICAL", " ", 
+       RowBox[{"CONSTANTS", ":", "2022"}]}]}], ",", 
+     RowBox[{
+      RowBox[{"physics", ".", "nist", ".", "gov"}], "/", "constants"}]}], 
+    "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Unnecessary", " ", "precision"}], "*)"}], "\[IndentingNewLine]", 
+   
+   RowBox[{
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"kgPerU", ",", "ELEMENTARYCHARGE"}], "}"}], "=", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1.66053906892", "*", 
+        RowBox[{"(", 
+         RowBox[{"10", "^", 
+          RowBox[{"(", 
+           RowBox[{"-", "27"}], ")"}]}], ")"}]}], ",", 
+       RowBox[{"1.602176634", "*", 
+        RowBox[{"(", 
+         RowBox[{"10", "^", 
+          RowBox[{"(", 
+           RowBox[{"-", "19"}], ")"}]}], ")"}]}]}], "}"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"mE", ",", "mH", ",", "mO", ",", "mS", ",", "mNa"}], "}"}], "=", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"5.485799090441", "*", 
+        RowBox[{"(", 
+         RowBox[{"10", "^", 
+          RowBox[{"(", 
+           RowBox[{"-", "4"}], ")"}]}], ")"}]}], ",", "1.0078", ",", "15.999",
+        ",", "32.065", ",", "22.990"}], "}"}]}], ";"}], "\[IndentingNewLine]",
+    "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Even", " ", "more", " ", "Unwarranted", " ", "Unnecessary", " ", 
+     "precision", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "ignoring", " ", "electron", " ", "binding", " ", "energy", " ", 
+       "decrease", " ", "too"}], ")"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "mHp", ",", "mOp", ",", "mO2p", ",", "mSp", ",", "mS2p", ",", "mS3p", ",",
+        "mNap"}], "}"}], "=", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"mH", "-", "mE"}], ",", 
+       RowBox[{"mO", "-", "mE"}], ",", 
+       RowBox[{"mO", "-", 
+        RowBox[{"2", "*", "mE"}]}], ",", 
+       RowBox[{"mS", "-", "mE"}], ",", 
+       RowBox[{"mS", "-", 
+        RowBox[{"2", "*", "mE"}]}], ",", 
+       RowBox[{"mS", "-", 
+        RowBox[{"3", "*", "mE"}]}], ",", 
+       RowBox[{"mNa", "-", "mE"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Planet", " ", "and", " ", "Field", " ", "Line", " ", "Setup"}], 
+    "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Planet", " ", "and", " ", "species", " ", "setup"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"planet", "=", "\"\<Jupiter\>\""}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"fcor", "=", "1.0"}], ";"}], " ", 
+   RowBox[{"(*", 
+    RowBox[{
+    "azimuthal", " ", "velocity", " ", "relative", " ", "to", " ", 
+     "corotation"}], "*)"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "perfectly", " ", "corotating", " ", "with", " ", "planet", " ", "if", " ",
+       "fcor"}], "=", "1"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"planetParams", "=", 
+     RowBox[{
+     "DiffusiveEquilibriumOptimized`definePlanet", "[", "planet", "]"}]}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"RP", "=", 
+     RowBox[{"planetParams", "[", 
+      RowBox[{"[", "1", "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Omega", "=", 
+     RowBox[{
+      RowBox[{"planetParams", "[", 
+       RowBox[{"[", "2", "]"}], "]"}], "*", "fcor"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"GM", "=", 
+     RowBox[{"planetParams", "[", 
+      RowBox[{"[", "3", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Load", " ", "field", " ", "line", " ", "data", " ", "efficiently", " ", 
+     "with", " ", "packed", " ", "arrays"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<Loading field line data...\>\"", "]"}], ";"}], 
+   "\n", 
+   RowBox[{
+    RowBox[{"loadTiming", "=", 
+     RowBox[{"AbsoluteTiming", "[", 
+      RowBox[{"(*", 
+       RowBox[{
+       "Load", " ", "all", " ", "datasets", " ", "in", " ", "one", " ", "go", 
+        " ", "and", " ", "pack", " ", "them"}], "*)"}], 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "s", ",", "x", ",", "y", ",", "z", ",", "rho", ",", "r", ",", "lat", 
+          ",", "elong", ",", "wlong", ",", "B"}], "}"}], "=", 
+        RowBox[{"Developer`ToPackedArray", "/@", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Import", "[", 
+             RowBox[{"\"\<Io_aligned_field_line_trace.h5\>\"", ",", 
+              RowBox[{"{", 
+               RowBox[{"\"\<Datasets\>\"", ",", "#"}], "}"}]}], "]"}], "&"}], 
+           "/@", 
+           RowBox[{"{", 
+            
+            RowBox[{"\"\</s\>\"", ",", "\"\</x\>\"", ",", "\"\</y\>\"", 
+             ",", "\"\</z\>\"", ",", "\"\</rho\>\"", ",", "\"\</r\>\"", 
+             ",", "\"\</lat\>\"", ",", "\"\</elong\>\"", ",", "\"\</wlong\>\"",
+              ",", "\"\</B\>\""}], "}"}]}], ")"}]}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"npointsfl", "=", 
+        RowBox[{"Length", "[", "s", "]"}]}], ";"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<Field line data loaded in \>\"", ",", 
+      RowBox[{"loadTiming", "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", "\"\< seconds. Points: \>\"", ",",
+       "npointsfl"}], "]"}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Species", " ", "Setup"}], "*)"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Species", " ", "setup"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "For", " ", "Singly", " ", "and", " ", "doubly", " ", "ionized", " ", 
+      "Oxygen"}], ",", "Single", ",", "doubly", ",", 
+     RowBox[{
+     "and", " ", "triply", " ", "ionized", " ", "Sulfur", " ", "protons", " ",
+       "or", " ", 
+      RowBox[{"H", "^", "+"}]}], ",", 
+     RowBox[{"Na", "^", "+"}], ",", 
+     RowBox[{"the", " ", "proxy", " ", "hot", " ", 
+      RowBox[{"O", "^", 
+       RowBox[{"+", 
+        RowBox[{"(", 
+         RowBox[{"representing", " ", "both", " ", 
+          RowBox[{"O", "^", 
+           RowBox[{"{", "+", "}"}]}], " ", 
+          RowBox[{"S", "^", 
+           RowBox[{"{", "++", "}"}]}], " ", "to", " ", "match", " ", 
+          "Dougherty", " ", 
+          RowBox[{"(", "2017", ")"}], " ", "analysis"}], ")"}]}]}], " ", 
+      "then", " ", "a", " ", "hot", " ", "electron", " ", "and", " ", "core", 
+      " ", "electron", " ", "population", " ", "Here", " ", "hots", " ", 
+      "are", " ", "treated", " ", "as", " ", "their", " ", "own", " ", 
+      "individual", " ", "species", " ", "of", " ", "distribution", " ", 
+      "type", " ", "given", " ", "below", " ", 
+      RowBox[{"(", 
+       RowBox[{"typically", " ", "Maxwellians"}], ")"}], " ", "\"\<Proper\>\"",
+       " ", "Treatment", " ", "would", " ", "be", " ", "to", " ", "have", " ",
+       "hots", " ", "included", " ", "with", " ", "cold", " ", "core", " ", 
+      "as", " ", "a", " ", "single", " ", "kappa"}], ",", 
+     RowBox[{"See", " ", "Nerney", " ", 
+      RowBox[{"(", "2025", ")"}]}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"speciesNames", "=", 
+     RowBox[{"{", 
+      RowBox[{"\"\<O+\>\"", ",", "\"\<O++\>\"", ",", "\"\<S+\>\"", 
+       ",", "\"\<S++\>\"", ",", "\"\<S+++\>\"", ",", "\"\<H+\>\"", 
+       ",", "\"\<Na+\>\"", ",", "\"\<O+(hot)\>\"", ",", "\"\<eh-\>\"", 
+       ",", "\"\<e-\>\""}], "}"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"nspec", "=", 
+     RowBox[{"Length", "[", "speciesNames", "]"}]}], ";"}], " ", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Number", " ", "of", " ", "species"}], "=", "10"}], "*)"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Mass", " ", "of", " ", "each", " ", "species", " ", "in", " ", "u", " ", 
+     "or", " ", "AMU"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"speciesM", "=", 
+     RowBox[{"{", 
+      RowBox[{
+      "mOp", ",", "mO2p", ",", "mSp", ",", "mS2p", ",", "mS3p", ",", "mHp", ",",
+        "mNap", ",", "mOp", ",", "mE", ",", "mE"}], "}"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Charge", " ", "of", " ", "each", " ", "species", " ", "in", " ", "e", " ",
+      "or", " ", "elementary", " ", "charge", " ", "units"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"speciesQ", "=", 
+     RowBox[{"{", 
+      RowBox[{
+      "1.0", ",", "2.0", ",", "1.0", ",", "2.0", ",", "3.0", ",", "1.0", ",", 
+       "1.0", ",", "1.0", ",", 
+       RowBox[{"-", "1.0"}], ",", 
+       RowBox[{"-", "1.0"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Load", " ", "Model", " ", "Data"}], "*)"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Load", " ", "model", " ", "data", " ", "efficiently"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<Loading model data...\>\"", "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"modelTiming", "=", 
+     RowBox[{"AbsoluteTiming", "[", 
+      RowBox[{"(*", 
+       RowBox[{
+       "Create", " ", "associations", " ", "for", " ", "all", " ", "data"}], 
+       "*)"}], 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "n0Loaded", ",", "T0Loaded", ",", "kappa0Loaded", ",", 
+          "kappatemps0Loaded"}], "}"}], "=", 
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"Association", "[", "]"}], ",", "4"}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"(*", 
+        RowBox[{
+        "Batch", " ", "load", " ", "all", " ", "species", " ", "data", " ", 
+         "with", " ", "packed", " ", "arrays"}], "*)"}], 
+       RowBox[{"Do", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"key", "=", 
+           RowBox[{"speciesNames", "[", 
+            RowBox[{"[", "i", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"n0Loaded", "[", "key", "]"}], ",", 
+             RowBox[{"T0Loaded", "[", "key", "]"}], ",", 
+             RowBox[{"kappa0Loaded", "[", "key", "]"}], ",", 
+             RowBox[{"kappatemps0Loaded", "[", "key", "]"}]}], "}"}], "=", 
+           RowBox[{"Developer`ToPackedArray", "/@", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"Import", "[", 
+                RowBox[{"\"\<Nerney2025_1D_radial_ceq_reference_model.h5\>\"",
+                  ",", 
+                 RowBox[{"{", 
+                  RowBox[{"\"\<Datasets\>\"", ",", "#"}], "}"}]}], "]"}], 
+               "&"}], "/@", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"\"\</n_0/\>\"", "<>", "key"}], ",", 
+                RowBox[{"\"\</T_0/\>\"", "<>", "key"}], ",", 
+                RowBox[{"\"\</kappa_0/\>\"", "<>", "key"}], ",", 
+                RowBox[{"\"\</kappa_temps_0/\>\"", "<>", "key"}]}], "}"}]}], 
+             ")"}]}]}], ";"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"(*", 
+        RowBox[{
+        "Extract", " ", "values", " ", "at", " ", "reference", " ", "index"}],
+         "*)"}], 
+       RowBox[{"ioflIdx", "=", "191"}], ";", "\[IndentingNewLine]", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "speciesN", ",", "speciesT", ",", "speciesKappaVals", ",", 
+          "speciesKappaTemps"}], "}"}], "=", 
+        RowBox[{"Transpose", "[", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"n0Loaded", "[", "key", "]"}], "[", 
+              RowBox[{"[", "ioflIdx", "]"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{"T0Loaded", "[", "key", "]"}], "[", 
+              RowBox[{"[", "ioflIdx", "]"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{"kappa0Loaded", "[", "key", "]"}], "[", 
+              RowBox[{"[", "ioflIdx", "]"}], "]"}], ",", 
+             RowBox[{
+              RowBox[{"kappatemps0Loaded", "[", "key", "]"}], "[", 
+              RowBox[{"[", "ioflIdx", "]"}], "]"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"key", ",", "speciesNames"}], "}"}]}], "]"}], "]"}]}], 
+       ";"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<Model data loaded in \>\"", ",", 
+      RowBox[{"modelTiming", "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", "\"\< seconds\>\""}], "]"}], 
+    ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Distribution", " ", "Type", " ", "Selection", " ", "and", " ", "Species",
+      " ", "Creation"}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "Set", " ", "all", " ", "10", " ", "species", " ", "to", " ", 
+      "distribution", " ", "type", " ", "to", " ", "Anisotropic", " ", 
+      "Maxwellians"}], ",", 
+     RowBox[{
+     "They", " ", "need", " ", "not", " ", "all", " ", "be", " ", "the", " ", 
+      "same", " ", "for", " ", "each", " ", "species"}]}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"speciesType", "=", "\"\<Maxwellian\>\""}], ";"}], "*)"}], 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Bagenal", "&"}], " ", "Sullivan", " ", 
+      RowBox[{"(", "1981", ")"}], " ", 
+      RowBox[{"etc", ".", "Basic"}], " ", "default", " ", "Assumed", " ", 
+      "isotropic", " ", "always"}], ",", 
+     RowBox[{"ignores", " ", "anisotropy", " ", "inputs"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"speciesType", "=", "\"\<Aniso_Maxwellian\>\""}], ";"}], 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Huang", "&"}], " ", "Birmingham", " ", 
+     RowBox[{"(", "1992", ")"}], " ", "Anisotropic", " ", "Maxwellian"}], 
+    "*)"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"speciesType", "=", "\"\<Aniso_Maxwellian_const_Tperp\>\""}], 
+     ";"}], "*)"}], 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Bagenal", "&"}], " ", "Sullivan", " ", 
+      RowBox[{"(", "1981", ")"}]}], ",", 
+     RowBox[{"Bagenal", " ", 
+      RowBox[{"(", "1994", ")"}]}], ",", "Mei", ",", "Thorne", ",", 
+     RowBox[{"Bagenal", " ", 
+      RowBox[{"(", "1995", ")"}], " ", "Assumed", " ", "Constant", " ", 
+      "Anisotropy", " ", "along", " ", "field", " ", "line"}], ",", 
+     RowBox[{
+     "inconsistent", " ", "but", " ", "good", " ", "enough", " ", "often"}]}],
+     "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"speciesType", "=", "\"\<Aniso_kappa\>\""}], ";"}], "*)"}], 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Meyer", "-", 
+      RowBox[{"Vernet", " ", "et", " ", 
+       RowBox[{"al", ".", 
+        RowBox[{"(", "1995", ")"}]}]}]}], ";", 
+     RowBox[{"Moncuquet", " ", "et", " ", 
+      RowBox[{"al", ".", 
+       RowBox[{"(", "2002", ")"}]}], " ", "Anisotropic", " ", "Standard", " ",
+       "Kappa", " ", "distribution"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"speciesType", "=", "\"\<Aniso_product_kappa\>\""}], ";"}], 
+    "*)"}], 
+   RowBox[{"(*", 
+    RowBox[{"Nerney", " ", 
+     RowBox[{"(", "2025", ")"}], " ", "Anisotropic", " ", "Product", " ", 
+     "Kappa", " ", "Distribution"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"speciesType", "=", "\"\<Fried_Egg\>\""}], ";"}], " ", "*)"}], 
+   RowBox[{"(*", 
+    RowBox[{"Nerney", " ", 
+     RowBox[{"(", "2025", ")"}], " ", "\"\<Fried-Egg\>\"", " ", 
+     "Distribution", " ", "Function", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "Maxwellian", " ", "limit", " ", "in", " ", "parallel", " ", "of", " ", 
+       "aniso", " ", "product", " ", "kappa", " ", "and", " ", "still", " ", 
+       "kappa", " ", "in", " ", "perp", " ", "direction"}], ")"}]}], "*)"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Replace", " ", "Underscores", " ", "in", " ", "speciesType", " ", 
+     "string", " ", "with", " ", "spaces", " ", "for", " ", "nice", " ", 
+     "plot", " ", "labels"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"niceplotlabel", "=", 
+     RowBox[{
+      RowBox[{"StringReplace", "[", 
+       RowBox[{"speciesType", ",", 
+        RowBox[{"\"\<_\>\"", "->", "\"\< \>\""}]}], "]"}], 
+      "<>", "\"\< Diffusive Equilibrium, Aligned Io Field Line\>\""}]}], 
+    ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Anisotropy", " ", "A_", "0"}], "=", 
+     RowBox[{
+      RowBox[{"T_perp0", "/", "T_par0"}], "=", 
+      RowBox[{
+       RowBox[{">", "T_perp0"}], "=", 
+       RowBox[{"A_", "0", "*", "T_par0"}]}]}]}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Set", " ", "all", " ", "to", " ", "2", " ", "here", " ", "so", " ", 
+     "Anisotropic"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"speciesA", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{"2.0", ",", "nspec"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"lambda_", "0"}], "=", 
+     RowBox[{
+      RowBox[{"kappa_perp0", "/", "kappa_par0"}], " ", "for", " ", "product", 
+      " ", "kappa", " ", "only", " ", "but", " ", "including", " ", "for", " ",
+       "consistency", " ", "in", " ", "structures"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"speciesLam", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{"1.", ",", "nspec"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Create", " ", "species", " ", "list", " ", "with", " ", "plasma", " ", 
+     "parameters", " ", "at", " ", "s_", "0"}], "*)"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Fill", " ", "Species", " ", "class", " ", "with", " ", "plasma", " ", 
+     "parameters", " ", "at", " ", "s_", "0", " ", "defined", " ", "above", " ",
+      "for", " ", "use", " ", "with", " ", "diff_eq", " ", "code"}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Also", " ", "set", " ", "to", " ", "m"}], ",", "q", ",", 
+     RowBox[{
+      RowBox[{
+      "and", " ", "T", " ", "to", " ", "SI", " ", "units", " ", "for", " ", 
+       RowBox[{"calculations", ".", "T"}], " ", "in", " ", "Joules", " ", 
+       "as", " ", "kB"}], "=", "1"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"species0", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"DiffusiveEquilibriumOptimized`Species", "[", 
+        RowBox[{
+         RowBox[{"speciesNames", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], ",", 
+         RowBox[{
+          RowBox[{"speciesM", "[", 
+           RowBox[{"[", "i", "]"}], "]"}], "*", "kgPerU"}], ",", 
+         RowBox[{"(*", 
+          RowBox[{"Convert", " ", "mass", " ", "from", " ", "AMU", " ", 
+           RowBox[{"(", 
+            RowBox[{"u", " ", "or", " ", "daltons"}], ")"}], " ", "to", " ", 
+           "kg"}], "*)"}], 
+         RowBox[{
+          RowBox[{"speciesQ", "[", 
+           RowBox[{"[", "i", "]"}], "]"}], "*", "ELEMENTARYCHARGE"}], ",", 
+         RowBox[{"(*", 
+          RowBox[{
+          "Convert", " ", "charge", " ", "from", " ", "elementary", " ", 
+           "charges", " ", "to", " ", "Coulombs"}], "*)"}], 
+         RowBox[{
+          RowBox[{"speciesT", "[", 
+           RowBox[{"[", "i", "]"}], "]"}], "*", "ELEMENTARYCHARGE"}], ",", 
+         RowBox[{"(*", 
+          RowBox[{
+          "Convert", " ", "temperature", " ", "from", " ", "eV", " ", "to", " ",
+            "Joules"}], "*)"}], 
+         RowBox[{"speciesA", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], ",", 
+         RowBox[{"speciesKappaVals", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], ",", 
+         RowBox[{"speciesLam", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], ",", 
+         RowBox[{"speciesN", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], ",", "speciesType"}], " ", 
+        RowBox[{"(*", 
+         RowBox[{
+         "All", " ", "species", " ", "set", " ", "to", " ", "same", " ", 
+          "distribution", " ", "type"}], "*)"}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Find", " ", "Centrifugal", " ", "Equator", " ", "and", " ", "Calculate", 
+     " ", "deltaU"}], "*)"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Find", " ", "centrifugal", " ", "equator"}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "Centrifugal", " ", "equator", " ", "defined", " ", "as", " ", "where", " ",
+       "rho"}], "=", 
+     RowBox[{"max", 
+      RowBox[{"(", "rho", ")"}], " ", "or", " ", "farthest", " ", "point", " ",
+       "from", " ", "spin", " ", "axis", " ", "along", " ", "field", " ", 
+      RowBox[{"line", "."}]}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"ceqIdx", "=", 
+     RowBox[{"First", "[", 
+      RowBox[{"Flatten", "[", 
+       RowBox[{"Position", "[", 
+        RowBox[{"rho", ",", 
+         RowBox[{"Max", "[", "rho", "]"}]}], "]"}], "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"r0", "=", 
+     RowBox[{"r", "[", 
+      RowBox[{"[", "ceqIdx", "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"lat0", "=", 
+     RowBox[{"lat", "[", 
+      RowBox[{"[", "ceqIdx", "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"wlong0", "=", 
+     RowBox[{"wlong", "[", 
+      RowBox[{"[", "ceqIdx", "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Pos0", "=", 
+     RowBox[{"{", 
+      RowBox[{"r0", ",", "lat0", ",", "wlong0"}], "}"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Vectorized", " ", "calculations"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<Calculating deltaU (vectorized)...\>\"", "]"}],
+     ";"}], "\n", 
+   RowBox[{
+    RowBox[{"deltaUTiming", "=", 
+     RowBox[{"AbsoluteTiming", "[", 
+      RowBox[{
+       RowBox[{"deltaU", "=", 
+        RowBox[{"DiffusiveEquilibriumOptimized`compiledDeltaU", "[", 
+         RowBox[{
+         "r0", ",", "lat0", ",", "r", ",", "lat", ",", "RP", ",", "Omega", ",",
+           "GM"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"(*", 
+        RowBox[{"Magnetic", " ", "field", " ", "ratio"}], "*)"}], 
+       RowBox[{"Bratio", "=", 
+        RowBox[{"B", "/", 
+         RowBox[{"B", "[", 
+          RowBox[{"[", "ceqIdx", "]"}], "]"}]}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"Pos", "=", 
+        RowBox[{"Transpose", "[", 
+         RowBox[{"{", 
+          RowBox[{"r", ",", "lat", ",", "wlong"}], "}"}], "]"}]}], ";"}], 
+      "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<DeltaU calculated in \>\"", ",", 
+      RowBox[{"deltaUTiming", "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", "\"\< seconds\>\""}], "]"}], 
+    ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Find", " ", "and", " ", "Plot", " ", "Local", " ", "Maxima"}], 
+    "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Find", " ", "and", " ", "plot", " ", "local", " ", "maxima"}], 
+    "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"deltaUFlat", "=", 
+     RowBox[{"Flatten", "[", "deltaU", "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"latFlat", "=", 
+     RowBox[{"Flatten", "[", "lat", "]"}]}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"maxResult", "=", 
+     RowBox[{"DiffusiveEquilibriumOptimized`findLocalMaxima", "[", 
+      RowBox[{"deltaUFlat", ",", "latFlat"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"ListQ", "[", "maxResult", "]"}], "&&", 
+       RowBox[{
+        RowBox[{"Length", "[", "maxResult", "]"}], "==", "3"}]}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"maxIndices", ",", "maxLats", ",", "maxDeltaU"}], "}"}], "=",
+         "maxResult"}], ";"}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"maxIndices", ",", "maxLats", ",", "maxDeltaU"}], "}"}], "=", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", "}"}], ",", 
+          RowBox[{"{", "}"}], ",", 
+          RowBox[{"{", "}"}]}], "}"}]}], ";"}]}], "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"fig1", "=", 
+     RowBox[{"ListLinePlot", "[", 
+      RowBox[{
+       RowBox[{"Thread", "[", 
+        RowBox[{"{", 
+         RowBox[{"latFlat", ",", "deltaUFlat"}], "}"}], "]"}], ",", 
+       RowBox[{
+       "PlotLabel", 
+        "->", "\"\<Centrifugal + Gravitational Potential Energy/mass vs \
+Latitude with Local Maxima\>\""}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Latitude (\[Degree])\>\"", 
+          ",", "\"\<\[CapitalDelta]U (Joules/kg)\>\""}], "}"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"PlotStyle", "->", "Blue"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}], ",", 
+       RowBox[{"Epilog", "->", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Length", "[", "maxLats", "]"}], ">", "0"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"Orange", ",", "Dashed", ",", 
+            RowBox[{"Table", "[", 
+             RowBox[{
+              RowBox[{"Line", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"maxLats", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ",", 
+                   RowBox[{"Min", "[", "deltaUFlat", "]"}]}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"maxLats", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], ",", 
+                   RowBox[{"Max", "[", "deltaUFlat", "]"}]}], "}"}]}], "}"}], 
+               "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"i", ",", 
+                RowBox[{"Length", "[", "maxLats", "]"}]}], "}"}]}], "]"}]}], 
+           "}"}], ",", 
+          RowBox[{"{", "}"}]}], "]"}]}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{"\"\<deltaU_vs_latitude.png\>\"", ",", "fig1", ",", 
+      RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "fig1", "]"}], ";"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Main", " ", "Computation", " ", "Loop"}], "-", "Parallel"}], 
+    "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", "\"\<\\nStarting computation...\>\"", "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"computationTiming", "=", 
+     RowBox[{"AbsoluteTiming", "[", 
+      RowBox[{"(*", 
+       RowBox[{"Use", " ", "parallel", " ", "computation", " ", "function"}], 
+       "*)"}], 
+      RowBox[{
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+         "nOut", ",", "phi", ",", "TparOut", ",", "TperpOut", ",", 
+          "kappaparOut", ",", "kappaperpOut"}], "}"}], "=", 
+        RowBox[{"DiffusiveEquilibriumOptimized`parallelDiffEq", "[", 
+         RowBox[{
+         "Pos", ",", "Pos0", ",", "Bratio", ",", "species0", ",", "deltaU", ",",
+           "planet", ",", "fcor", ",", "npointsfl"}], "]"}]}], ";"}], "]"}]}],
+     ";"}], "\n", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"\"\<Computation completed in \>\"", ",", 
+      RowBox[{"computationTiming", "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", "\"\< seconds\>\""}], "]"}], 
+    ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Create", " ", "Output", " ", "Associations"}], "*)"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Fixed", " ", "species", " ", "labels", " ", "with", " ", "proper", " ", 
+     "superscripts", " ", "and", " ", "subscripts"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"speciesLabels", "=", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<O\>\"", ",", "\"\<+\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<O\>\"", ",", "\"\<++\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<S\>\"", ",", "\"\<+\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<S\>\"", ",", "\"\<++\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<S\>\"", ",", "\"\<+++\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<H\>\"", ",", "\"\<+\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<Na\>\"", ",", "\"\<+\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Superscript", "[", 
+            RowBox[{"\"\<O\>\"", ",", "\"\<+\>\""}], "]"}], 
+           ",", "\"\<(hot)\>\""}], "}"}], ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<eh\>\"", ",", "\"\<-\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}], ",", 
+       RowBox[{"Row", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Superscript", "[", 
+           RowBox[{"\"\<e\>\"", ",", "\"\<-\>\""}], "]"}], "}"}], 
+         ",", "\"\< \>\""}], "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+   "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Create", " ", "associations", " ", "for", " ", "plasma", " ", 
+     "parameters"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"n", "=", 
+     RowBox[{"Association", "[", "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"TPar", "=", 
+     RowBox[{"Association", "[", "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"TPerp", "=", 
+     RowBox[{"Association", "[", "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"kappaPar", "=", 
+     RowBox[{"Association", "[", "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"kappaPerp", "=", 
+     RowBox[{"Association", "[", "]"}]}], ";"}], "\[IndentingNewLine]", "\n", 
+   
+   RowBox[{
+    RowBox[{"Do", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"key", "=", 
+        RowBox[{"speciesNames", "[", 
+         RowBox[{"[", "i", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{
+        RowBox[{"n", "[", "key", "]"}], "=", 
+        RowBox[{"nOut", "[", 
+         RowBox[{"[", "i", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{
+        RowBox[{"TPar", "[", "key", "]"}], "=", 
+        RowBox[{
+         RowBox[{"TparOut", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], "/", "ELEMENTARYCHARGE"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{
+        RowBox[{"TPerp", "[", "key", "]"}], "=", 
+        RowBox[{
+         RowBox[{"TperpOut", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], "/", "ELEMENTARYCHARGE"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{
+        RowBox[{"kappaPar", "[", "key", "]"}], "=", 
+        RowBox[{"kappaparOut", "[", 
+         RowBox[{"[", "i", "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{
+        RowBox[{"kappaPerp", "[", "key", "]"}], "=", 
+        RowBox[{"kappaperpOut", "[", 
+         RowBox[{"[", "i", "]"}], "]"}]}], ";"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Plotting", " ", "Results"}], "*)"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Plot", " ", "densities", " ", "vs", " ", "s"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"sFlat", "=", 
+     RowBox[{"Flatten", "[", "s", "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"fig2", "=", 
+     RowBox[{"ListLogPlot", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Thread", "[", 
+          RowBox[{"{", 
+           RowBox[{"sFlat", ",", 
+            RowBox[{"Flatten", "[", 
+             RowBox[{"n", "[", 
+              RowBox[{"speciesNames", "[", 
+               RowBox[{"[", "i", "]"}], "]"}], "]"}], "]"}]}], "}"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ",", 
+       RowBox[{"PlotLegends", "->", "speciesLabels"}], ",", 
+       RowBox[{"PlotLabel", "->", "niceplotlabel"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{"\"\<s (\>\"", ",", 
+             RowBox[{"Subscript", "[", 
+              RowBox[{"\"\<R\>\"", ",", "\"\<J\>\""}], "]"}], 
+             ",", "\"\<)\>\""}], "}"}], "]"}], ",", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{"\"\<n (\>\"", ",", 
+             RowBox[{"Superscript", "[", 
+              RowBox[{"\"\<cm\>\"", ",", "\"\<-3\>\""}], "]"}], 
+             ",", "\"\<)\>\""}], "}"}], "]"}]}], "}"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"Joined", "->", "True"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{
+      "speciesType", 
+       "<>", "\"\<_diff_eq_densities_vs_s_log_aligned_Io_fl.png\>\""}], ",", 
+      "fig2", ",", 
+      RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "fig2", "]"}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Plot", " ", "densities", " ", "vs", " ", "latitude"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"fig3", "=", 
+     RowBox[{"ListLogPlot", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Thread", "[", 
+          RowBox[{"{", 
+           RowBox[{"latFlat", ",", 
+            RowBox[{"Flatten", "[", 
+             RowBox[{"n", "[", 
+              RowBox[{"speciesNames", "[", 
+               RowBox[{"[", "i", "]"}], "]"}], "]"}], "]"}]}], "}"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ",", 
+       RowBox[{"PlotLegends", "->", "speciesLabels"}], ",", 
+       RowBox[{"PlotLabel", "->", "niceplotlabel"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Subscript", "[", 
+              RowBox[{"\"\<Latitude\>\"", ",", "\"\<III\>\""}], "]"}], 
+             ",", "\"\< (\[Degree])\>\""}], "}"}], "]"}], ",", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{"\"\<n (\>\"", ",", 
+             RowBox[{"Superscript", "[", 
+              RowBox[{"\"\<cm\>\"", ",", "\"\<-3\>\""}], "]"}], 
+             ",", "\"\<)\>\""}], "}"}], "]"}]}], "}"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"Joined", "->", "True"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{
+      "speciesType", 
+       "<>", "\"\<_diff_all_eq_densities_vs_lat_log_aligned_Io_fl.png\>\""}], 
+      ",", "fig3", ",", 
+      RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "fig3", "]"}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Plot", " ", "parallel", " ", "temperatures", " ", "vs", " ", 
+     "latitude"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"fig4", "=", 
+     RowBox[{"ListLogPlot", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Thread", "[", 
+          RowBox[{"{", 
+           RowBox[{"latFlat", ",", 
+            RowBox[{"Flatten", "[", 
+             RowBox[{"TPar", "[", 
+              RowBox[{"speciesNames", "[", 
+               RowBox[{"[", "i", "]"}], "]"}], "]"}], "]"}]}], "}"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ",", 
+       RowBox[{"PlotLegends", "->", "speciesLabels"}], ",", 
+       RowBox[{"PlotLabel", "->", "niceplotlabel"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Subscript", "[", 
+              RowBox[{"\"\<Latitude\>\"", ",", "\"\<III\>\""}], "]"}], 
+             ",", "\"\< (\[Degree])\>\""}], "}"}], "]"}], ",", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Subscript", "[", 
+              RowBox[{"\"\<T\>\"", ",", "\"\<\[DoubleVerticalBar]\>\""}], 
+              "]"}], ",", "\"\< (eV)\>\""}], "}"}], "]"}]}], "}"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"Joined", "->", "True"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{
+      "speciesType", 
+       "<>", "\"\<_all_diff_eq_Tpar_vs_lat_log_aligned_Io_fl.png\>\""}], ",", 
+      "fig4", ",", 
+      RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "fig4", "]"}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Plot", " ", "perpendicular", " ", "temperatures", " ", "vs", " ", 
+     "latitude"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"fig5", "=", 
+     RowBox[{"ListLogPlot", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Thread", "[", 
+          RowBox[{"{", 
+           RowBox[{"latFlat", ",", 
+            RowBox[{"Flatten", "[", 
+             RowBox[{"TPerp", "[", 
+              RowBox[{"speciesNames", "[", 
+               RowBox[{"[", "i", "]"}], "]"}], "]"}], "]"}]}], "}"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ",", 
+       RowBox[{"PlotLegends", "->", "speciesLabels"}], ",", 
+       RowBox[{"PlotLabel", "->", "niceplotlabel"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Subscript", "[", 
+              RowBox[{"\"\<Latitude\>\"", ",", "\"\<III\>\""}], "]"}], 
+             ",", "\"\< (\[Degree])\>\""}], "}"}], "]"}], ",", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Subscript", "[", 
+              RowBox[{"\"\<T\>\"", ",", "\"\<\[Perpendicular]\>\""}], "]"}], 
+             ",", "\"\< (eV)\>\""}], "}"}], "]"}]}], "}"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"Joined", "->", "True"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{
+      "speciesType", 
+       "<>", "\"\<_all_diff_eq_Tperp_vs_lat_log_aligned_Io_fl.png\>\""}], ",",
+       "fig5", ",", 
+      RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "fig5", "]"}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Plot", " ", "parallel", " ", "kappa", " ", "values", " ", "vs", " ", 
+     "latitude"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Only", " ", "plot", " ", "non"}], "-", 
+     RowBox[{"Null", " ", "values"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"validKappaPar", "=", 
+     RowBox[{"Select", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"kappaPar", "[", 
+              RowBox[{"speciesNames", "[", 
+               RowBox[{"[", "i", "]"}], "]"}], "]"}], "[", 
+             RowBox[{"[", "1", "]"}], "]"}], "=!=", "Null"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"speciesLabels", "[", 
+              RowBox[{"[", "i", "]"}], "]"}], ",", 
+             RowBox[{"Thread", "[", 
+              RowBox[{"{", 
+               RowBox[{"latFlat", ",", 
+                RowBox[{"Flatten", "[", 
+                 RowBox[{"kappaPar", "[", 
+                  RowBox[{"speciesNames", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], "]"}], "]"}]}], "}"}], 
+              "]"}]}], "}"}], ",", "Nothing"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"#", "=!=", "Nothing"}], "&"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Length", "[", "validKappaPar", "]"}], ">", "0"}], ",", 
+      RowBox[{
+       RowBox[{"fig6", "=", 
+        RowBox[{"ListLogPlot", "[", 
+         RowBox[{
+          RowBox[{"validKappaPar", "[", 
+           RowBox[{"[", 
+            RowBox[{"All", ",", "2"}], "]"}], "]"}], ",", 
+          RowBox[{"PlotLegends", "->", 
+           RowBox[{"validKappaPar", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", "1"}], "]"}], "]"}]}], ",", 
+          RowBox[{"PlotLabel", "->", "niceplotlabel"}], ",", 
+          RowBox[{"AxesLabel", "->", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Row", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Subscript", "[", 
+                 RowBox[{"\"\<Latitude\>\"", ",", "\"\<III\>\""}], "]"}], 
+                ",", "\"\< (\[Degree])\>\""}], "}"}], "]"}], ",", 
+             RowBox[{"Row", "[", 
+              RowBox[{"{", 
+               RowBox[{"Subscript", "[", 
+                
+                RowBox[{"\"\<\[Kappa]\>\"", 
+                 ",", "\"\<\[DoubleVerticalBar]\>\""}], "]"}], "}"}], "]"}]}],
+             "}"}]}], ",", 
+          RowBox[{"GridLines", "->", "Automatic"}], ",", 
+          RowBox[{"ImageSize", "->", "Large"}], ",", 
+          RowBox[{"PlotRange", "->", "All"}], ",", 
+          RowBox[{"Joined", "->", "True"}]}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"Export", "[", 
+        RowBox[{
+         RowBox[{
+         "speciesType", 
+          "<>", "\"\<_all_diff_eq_kappa_par_vs_lat_log_aligned_Io_fl.png\>\""}\
+], ",", "fig6", ",", 
+         RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"Print", "[", "fig6", "]"}], ";"}]}], "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Plot", " ", "perpendicular", " ", "kappa", " ", "values", " ", "vs", " ",
+      "latitude"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Only", " ", "plot", " ", "non"}], "-", 
+     RowBox[{"Null", " ", "values"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"validKappaPerp", "=", 
+     RowBox[{"Select", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"kappaPerp", "[", 
+              RowBox[{"speciesNames", "[", 
+               RowBox[{"[", "i", "]"}], "]"}], "]"}], "[", 
+             RowBox[{"[", "1", "]"}], "]"}], "=!=", "Null"}], ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"speciesLabels", "[", 
+              RowBox[{"[", "i", "]"}], "]"}], ",", 
+             RowBox[{"Thread", "[", 
+              RowBox[{"{", 
+               RowBox[{"latFlat", ",", 
+                RowBox[{"Flatten", "[", 
+                 RowBox[{"kappaPerp", "[", 
+                  RowBox[{"speciesNames", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], "]"}], "]"}]}], "}"}], 
+              "]"}]}], "}"}], ",", "Nothing"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "nspec"}], "}"}]}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"#", "=!=", "Nothing"}], "&"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Length", "[", "validKappaPerp", "]"}], ">", "0"}], ",", 
+      RowBox[{
+       RowBox[{"fig7", "=", 
+        RowBox[{"ListLogPlot", "[", 
+         RowBox[{
+          RowBox[{"validKappaPerp", "[", 
+           RowBox[{"[", 
+            RowBox[{"All", ",", "2"}], "]"}], "]"}], ",", 
+          RowBox[{"PlotLegends", "->", 
+           RowBox[{"validKappaPerp", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", "1"}], "]"}], "]"}]}], ",", 
+          RowBox[{"PlotLabel", "->", "niceplotlabel"}], ",", 
+          RowBox[{"AxesLabel", "->", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"Row", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Subscript", "[", 
+                 RowBox[{"\"\<Latitude\>\"", ",", "\"\<III\>\""}], "]"}], 
+                ",", "\"\< (\[Degree])\>\""}], "}"}], "]"}], ",", 
+             RowBox[{"Row", "[", 
+              RowBox[{"{", 
+               RowBox[{"Subscript", "[", 
+                RowBox[{"\"\<\[Kappa]\>\"", ",", "\"\<\[Perpendicular]\>\""}],
+                 "]"}], "}"}], "]"}]}], "}"}]}], ",", 
+          RowBox[{"GridLines", "->", "Automatic"}], ",", 
+          RowBox[{"ImageSize", "->", "Large"}], ",", 
+          RowBox[{"PlotRange", "->", "All"}], ",", 
+          RowBox[{"Joined", "->", "True"}]}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"Export", "[", 
+        RowBox[{
+         RowBox[{
+         "speciesType", 
+          "<>", "\"\<_all_diff_eq_kappa_perp_vs_lat_log_aligned_Io_fl.png\>\""}\
+], ",", "fig7", ",", 
+         RowBox[{"ImageResolution", "->", "600"}]}], "]"}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"Print", "[", "fig7", "]"}], ";"}]}], "]"}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"::", "Section", "::"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Save", " ", "Results", " ", 
+     RowBox[{"(", "Optional", ")"}]}], "*)"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{"(*", 
+    RowBox[{"(*", 
+     RowBox[{
+     "Save", " ", "dictionary", " ", "of", " ", "numpy", " ", "arrays", " ", 
+      "of", " ", "plasma", " ", "paramter", " ", "outputs"}], "*)"}], 
+    RowBox[{"(*", 
+     RowBox[{
+      RowBox[{"number", " ", "densities"}], ",", "temperatures", ",", 
+      RowBox[{"and", " ", "kappa", " ", "values"}]}], "*)"}], 
+    RowBox[{"(*", 
+     RowBox[{
+     "in", " ", "addition", " ", "to", " ", "electrostatic", " ", "potential",
+       " ", "phi", " ", "in", " ", "volts"}], "*)"}], 
+    RowBox[{"(*", 
+     RowBox[{
+      RowBox[{"and", " ", "centrifugal"}], "+", 
+      RowBox[{
+      "gravitational", " ", "potential", " ", "difference", " ", "per", " ", 
+       "unit", " ", "mass", " ", "deltaU"}]}], "*)"}], 
+    RowBox[{
+     RowBox[{"Export", "[", 
+      RowBox[{
+       RowBox[{
+       "speciesType", 
+        "<>", "\"\<Diff_eq_plasma_parameter_along_Io_aligned_fl_JRM33+Con2020.\
+mx\>\""}], ",", 
+       RowBox[{"{", 
+        RowBox[{
+        "n", ",", "TPar", ",", "TPerp", ",", "kappaPar", ",", "kappaPerp", ",",
+          "phi", ",", "deltaU"}], "}"}]}], "]"}], ";"}], "*)"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"(*", 
+     RowBox[{
+     "Would", " ", "be", " ", "read", " ", "back", " ", "in", " ", "like", " ", 
+      RowBox[{"so", ":"}]}], "*)"}], 
+    RowBox[{
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "nLoaded", ",", "TParLoaded", ",", "TPerpLoaded", ",", 
+        "kappaParLoaded", ",", "kappaPerpLoaded", ",", "phiLoaded", ",", 
+        "deltaULoaded"}], "}"}], "=", 
+      RowBox[{
+      "Import", 
+       "[", "\"\<Diff_eq_plasma_parameter_along_Io_aligned_fl_JRM33+Con2020.\
+mx\>\"", "]"}]}], ";"}], "\[IndentingNewLine]", 
+    RowBox[{"(*", 
+     RowBox[{
+      RowBox[{
+       RowBox[{
+       "Then", " ", "can", " ", "reference", " ", "electron", " ", "density", 
+        " ", "values", " ", "along", " ", "field", " ", "line", " ", "for", " ",
+         "example", " ", 
+        RowBox[{"as", ":", "nec"}]}], "=", 
+       RowBox[{"n", "[", "\"\<e-\>\"", "]"}]}], ",", 
+      RowBox[{
+       RowBox[{"etc", ".", "see"}], " ", "speciesNames", " ", "above"}]}], 
+     "*)"}], "*)"}]}]}]], "Input",
+ CellChangeTimes->{{3.958446159127727*^9, 3.9584461591306257`*^9}, {
+  3.95844662088136*^9, 3.958446628682375*^9}, {3.958446692978487*^9, 
+  3.958446697845756*^9}, {3.9584471265363092`*^9, 3.958447132682599*^9}, {
+  3.9584479008835897`*^9, 3.958447907231258*^9}, {3.95844814205952*^9, 
+  3.9584481444445467`*^9}, {3.9584482445122128`*^9, 3.958448249658759*^9}, {
+  3.958448688584899*^9, 3.958448746338187*^9}, {3.9642162428843*^9, 
+  3.9642162596780148`*^9}, {3.9642178593213654`*^9, 
+  3.96421786761579*^9}},ExpressionUUID->"7c45c4cf-45bf-4021-8d44-\
+e2935cc424bb"]
+},
+WindowSize->{808, 897},
+WindowMargins->{{88, Automatic}, {Automatic, 0}},
+FrontEndVersion->"14.3 for Mac OS X x86 (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"54a7b7b6-5059-4a49-baaf-6429e92ff3b0"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 677, 13, 70, "Input",ExpressionUUID->"d0565f4d-2ca3-4879-ad9d-020d3e5ec0f2"],
+Cell[1234, 35, 60399, 1516, 7117, "Input",ExpressionUUID->"7c45c4cf-45bf-4021-8d44-e2935cc424bb"]
+}
+]
+*)
+
